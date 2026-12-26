@@ -1,0 +1,40 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading,csrf with context %}
+{% block content %}
+{% call heading(data.product_name if kind=='products' else title,company.name) %}
+<a class="btn btn-outline-secondary" href="{{ url_for('records.index',kind=kind,company_id=company.id) }}">Back to list</a>
+{% if can('write') %}<a class="btn btn-primary" href="{{ url_for('records.edit',kind=kind,ident=ident,company_id=company.id) }}">Edit</a>
+{% endif %}
+{% if can('super') or (kind == 'products' and can('write')) %}
+<form action="{{ url_for('records.remove',kind=kind,ident=ident,company_id=company.id) }}" method="post" data-confirm="{{ 'Archive this product?' if kind=='products' else 'Permanently delete this record? This cannot be undone.' }}">{{ csrf() }}<button type="submit" class="btn btn-outline-danger">{{ 'Archive' if kind=='products' else 'Permanently delete' }}</button></form>{% endif %}
+{% endcall %}
+<section class="panel"><div class="panel-head"><h2>Record #{{ ident }}</h2></div><dl class="detail-grid">
+{% for field,value in data.items() %}<div><dt>{{ field|replace('_',' ')|capitalize }}</dt><dd>{{ value|money(company.currency) if field in ['sales','profit','shipping_cost','other_expenses','unit_cost','unit_price','cogs','amount','charges','refund'] else value if value is not none and value != '' else 'N/A' }}</dd></div>{% endfor %}
+</dl></section>
+{% if related %}
+<section class="panel report-table"><div class="panel-head"><h2>Product performance</h2><span class="text-secondary">{{ company.currency }}</span></div>
+<dl class="detail-grid">{% for label,value in related.performance.items() %}<div><dt>{{ label }}</dt><dd>{{ 'N/A' if value is none else '{:,.0f}'.format(value) if label=='Units sold' else '{:,.2f}%'.format(value) if label=='Margin (%)' else value|money(company.currency) }}</dd></div>{% endfor %}</dl>
+{% if related.trend %}<div class="p-3" style="height:270px"><canvas id="product-trend" role="img" aria-label="Monthly sales and profit trend"></canvas></div>
+<script id="product-trend-data" type="application/json">{{ related.trend|tojson }}</script>{% endif %}
+</section>
+{% for key,fields in [('sales',[('label','Period'),('sales','Sales'),('profit','Profit'),('units','Units'),('margin','Margin %')]),('purchases',[('label','Period'),('value','Expenditure'),('units','Units'),('unit_cost','Average unit cost')])] %}
+<section class="panel report-table"><div class="panel-head"><h2>{{ key|capitalize }} history</h2></div>
+{% if related[key] %}<div class="table-scroll"><table class="table data-table"><thead><tr>{% for name,label in fields %}<th>{{ label }}</th>{% endfor %}</tr></thead><tbody>
+{% for row in related[key] %}<tr>{% for name,label in fields %}<td>{{ row[name]|money(company.currency) if name in ['sales','profit','value','unit_cost'] else row[name] if row[name] is not none else 'N/A' }}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="p-3 text-secondary">No matching {{ key }}.</p>{% endif %}</section>
+{% endfor %}
+<section class="panel report-table"><div class="panel-head"><h2>Returns history</h2></div>
+{% if related.returns %}<div class="table-scroll"><table class="table data-table"><thead><tr><th>Date</th><th>Order</th><th>Units</th><th>Refund</th></tr></thead><tbody>{% for row in related.returns %}<tr>{% for value in row %}<td>{{ value|money(company.currency) if loop.last else value if value is not none else 'N/A' }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% else %}<p class="p-3 text-secondary">No returns recorded.</p>{% endif %}</section>
+{% endif %}
+
+{% if kind == 'products' and can('super') %}
+<form class="mt-3" method="post" action="{{ url_for('deletion.record',kind='product',ident=ident) }}" data-confirm="Permanently delete this product? Linked transactions must be removed or reassigned first. This cannot be undone.">
+{{ csrf() }}<button class="btn btn-outline-danger" type="submit">Permanently delete product</button></form>
+{% endif %}
+
+{% endblock %}
+{% block scripts %}
+{% if related and related.trend %}
+<script src="{{ url_for('static',filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static',filename='js/product.js') }}"></script>
+{% endif %}
+{% endblock %}

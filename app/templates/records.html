@@ -1,0 +1,45 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading,pagination,csrf,empty with context %}
+{% block content %}
+{% call heading(title,company.name) %}
+{% if can('report') %}<div class="dropdown"><button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" type="button"><i aria-hidden="true" class="bi bi-download"></i> Export</button><ul class="dropdown-menu dropdown-menu-end">
+{% for ext,name in [('csv','CSV'),('xlsx','Excel'),('pdf','PDF')] %}<li><a class="dropdown-item" href="{{ url_for('reports.records_export',kind=kind,fmt=ext,company_id=company.id) }}&amp;{{ request.query_string.decode() }}">{{ name }}</a></li>{% endfor %}
+</ul></div>{% endif %}
+{% if can('write') and kind == 'products' %}<a class="btn btn-outline-secondary" href="{{ url_for('records.categories',company_id=company.id) }}">Categories</a>{% endif %}
+{% if can('write') %}<a class="btn btn-primary" href="{{ url_for('records.edit',kind=kind,company_id=company.id) }}"><i aria-hidden="true" class="bi bi-plus-lg"></i> Add record</a>{% endif %}
+{% endcall %}
+<section class="panel" data-live-records>
+<form class="table-tools">
+<input type="hidden" name="company_id" value="{{ company.id }}">
+<label for="record-search" class="visually-hidden">Search records</label><input id="record-search" class="form-control" name="q" placeholder="Search records" value="{{ request.args.get('q','') }}">
+{% if kind != 'products' %}
+<label for="record-from">From</label><input id="record-from" class="form-control" type="date" name="from" value="{{ request.args.get('from','') }}">
+<label for="record-to">To</label><input id="record-to" class="form-control" type="date" name="to" value="{{ request.args.get('to','') }}">
+{% else %}
+<label class="visually-hidden" for="record-status">Status</label><select id="record-status" name="status" class="form-select"><option value="">All statuses</option><option value="active" {% if request.args.get('status')=='active' %}selected{% endif %}>Active</option><option value="inactive" {% if request.args.get('status')=='inactive' %}selected{% endif %}>Archived</option></select>
+{% endif %}
+{% if kind in ['sales','purchases'] %}
+<button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#record-advanced"><i aria-hidden="true" class="bi bi-funnel"></i> More filters</button>
+{% endif %}
+{% if kind == 'inventory' %}<label for="stock-filter">Stock status</label><select class="form-select" name="stock" id="stock-filter"><option value="">All snapshots</option>{% for status in ['Low stock','Out of stock','Available'] %}<option value="{{ status }}" {% if request.args.get('stock')==status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select>{% endif %}
+<button class="btn btn-primary" type="submit"><i aria-hidden="true" class="bi bi-search"></i> Search</button>
+<a class="btn btn-link" href="{{ url_for('records.index',kind=kind,company_id=company.id) }}">Reset</a>
+{% if kind in ['sales','purchases'] %}<div id="record-advanced" class="collapse w-100"><div class="advanced-inner">
+{% for key,label in record_filters.items() %}<div class="filter-field"><label for="advanced-{{ key }}">{{ label }}</label><input id="advanced-{{ key }}" class="form-control w-100" name="{{ key }}" placeholder="All" value="{{ request.args.get(key,'') }}"></div>{% endfor %}
+</div></div>{% endif %}
+</form>
+{% if rows %}
+{% if can('super') and kind != 'products' %}<form id="bulk-delete" action="{{ url_for('records.bulk_remove',kind=kind,company_id=company.id) }}" method="post" data-confirm="Permanently delete the selected records? This cannot be undone.">{{ csrf() }}</form>{% endif %}
+<div class="table-scroll"><table class="table table-hover data-table"><thead><tr>
+{% if can('super') and kind != 'products' %}<th><input class="form-check-input" type="checkbox" data-select-all aria-label="Select all visible records"></th>{% endif %}
+{% for key,label in columns.items() %}<th><a href="#" data-sort="{{ key }}">{{ label }} <i aria-hidden="true" class="bi bi-arrow-down-up"></i></a></th>{% endfor %}<th>Actions</th></tr></thead>
+<tbody>{% for row in rows %}<tr>
+{% if can('super') and kind != 'products' %}<td><input class="form-check-input" form="bulk-delete" name="ids" value="{{ row.id }}" type="checkbox" data-row-select aria-label="Select record {{ row.id }}"></td>{% endif %}
+{% for key in columns %}<td>{% if row[key] is none %}<span class="text-secondary">N/A</span>{% elif key in ['sales','profit','unit_cost','total','valuation','refund'] %}<span {% if key=='profit' %}class="{{ 'text-danger' if row[key]<0 else 'text-success' }}"{% endif %}>{{ row[key]|money(company.currency) }}</span>{% elif key=='active' %}<span class="pill {{ 'active' if row[key] else 'inactive' }}">{{ 'Active' if row[key] else 'Archived' }}</span>{% elif key=='stock_status' %}<span class="pill {{ 'active' if row[key]=='Available' else 'inactive' }}">{{ row[key] }}</span>{% else %}{{ row[key] }}{% endif %}</td>{% endfor %}
+<td><div class="d-flex gap-1"><a class="btn btn-outline-secondary btn-sm" href="{{ url_for('records.detail',kind=kind,ident=row.id,company_id=company.id) }}">View</a>
+{% if can('super') %}<form method="post" action="{{ url_for('deletion.record',kind='product',ident=row.id) if kind=='products' else url_for('records.remove',kind=kind,ident=row.id,company_id=company.id) }}" data-confirm="Permanently delete this record? This cannot be undone. Linked products require reassignment first.">{{ csrf() }}<button type="submit" class="btn btn-outline-danger btn-sm">Permanently delete</button></form>{% endif %}
+</div></td></tr>{% endfor %}</tbody></table></div>
+<div class="pager"><span>{{ '{:,}'.format(count) }} matching records</span>{% if can('super') and kind != 'products' %}<button class="btn btn-outline-danger btn-sm" form="bulk-delete" type="submit">Permanently delete selected</button>{% endif %}</div>
+{{ pagination(page,pages,'records.index') }}
+{% else %}{{ empty('No matching records.','receipt') }}{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading %}
+{% block content %}
+{% call heading(title,company.code) %}<a class="btn btn-outline-secondary" href="{{ url_for('admin.company_list') }}">All companies</a><a class="btn btn-primary" href="{{ url_for('admin.company_edit',ident=company.id) }}">Edit company</a>{% endcall %}
+<div class="panel"><div class="panel-head"><h2>Company profile</h2><span class="pill {{ 'active' if company.active else 'inactive' }}">{{ 'Active' if company.active else 'Inactive' }}</span></div>
+<dl class="detail-grid">{% for key,field in fields.items() %}<div><dt>{{ field[0] }}</dt><dd>{{ company|attr(key) or 'N/A' }}</dd></div>{% endfor %}
+<div><dt>Created</dt><dd>{{ company.created_at.strftime('%Y-%m-%d') }}</dd></div><div><dt>Last modified</dt><dd>{{ company.modified_at.strftime('%Y-%m-%d') }}</dd></div>
+<div><dt>Recognized sales</dt><dd>{{ result.sales|money(company.currency) if result.sales is not none else 'N/A' }}</dd></div>
+<div><dt>Net profit</dt><dd>{{ result.profit|money(company.currency) if result.profit is not none else 'N/A' }}</dd></div>
+<div><dt>Distinct orders</dt><dd>{{ result.orders }}</dd></div></dl></div>
+
+<section class="panel form-panel mt-3"><h2>Permanent deletion</h2>
+<p class="text-secondary mb-3">Permanently removes {{ company.name }}, its sales, purchases, products, returns, inventory, assignments and import history. User accounts and audit history are retained. This cannot be undone.</p>
+<form method="post" action="{{ url_for('deletion.company',ident=company.id) }}" data-confirm="Permanently delete this company and ALL its business data? This cannot be undone.">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="delete-code" class="form-label">Enter company code {{ company.code }} to confirm</label>
+<input id="delete-code" class="form-control mb-3" name="confirmation" required autocomplete="off">
+<button class="btn btn-outline-danger" type="submit">Permanently delete company</button></form></section>
+
+{% endblock %}

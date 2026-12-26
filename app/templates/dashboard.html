@@ -1,0 +1,32 @@
+{% extends 'layout.html' %}
+{% from 'macros.html' import heading %}
+{% from 'filters.html' import filters with context %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='vendor/datatables.min.css') }}">{% endblock %}
+{% block content %}
+{% set subtitles = {'executive':'Track sales, orders and profitability across your business.', 'sales':'Explore sales trends, categories and top-performing products.', 'purchases':'Track supplier spending, unit costs and purchase volumes.', 'profit':'Review recognized sales, reported profit and cost coverage.', 'products':'Compare sales, profitability and unit volume by product.', 'customers':'Analyze customer segments, sales and repeat purchasing.', 'regions':'Compare performance by region, market, country and state.', 'orders':'Track order volume, delivery, cancellations and returns.', 'shipping':'Review shipping costs, delivery timing and payment methods.', 'insights':'Review observations and actions drawn from the selected data.'} %}
+{% call heading(title, subtitles[view]) %}
+{% if can('report') %}<a class="btn btn-outline-secondary" id="dashboard-report" href="{{ url_for('reports.index',company_id=company.id) }}"><i aria-hidden="true" class="bi bi-download"></i> Reports</a>{% endif %}
+<button type="button" class="btn btn-outline-secondary btn-square" data-fullscreen aria-label="Full-screen dashboard" title="Full-screen dashboard"><i aria-hidden="true" class="bi bi-arrows-fullscreen"></i></button>
+{% endcall %}
+<div id="dashboard" data-api="{{ url_for('dashboard.api', key=view) }}" data-view="{{ view }}" data-currency="{{ company.currency }}" data-geo-assets="{{ url_for('static',filename='vendor/') }}">
+<form id="dashboard-filters" class="panel filter-panel">
+  <input type="hidden" name="company_id" value="{{ company.id }}">
+  {{ filters(dimensions, options, grains) }}
+</form>
+<div id="dashboard-error" class="alert alert-danger mt-3" hidden role="alert"></div>
+<div class="section-line"><div><h2>{{ 'Business overview' if view == 'executive' else 'Performance overview' }}</h2><p id="reporting-coverage" aria-live="polite">Loading reporting period…</p></div>
+{% if view == 'executive' %}<button class="btn btn-link" id="extended-kpis" type="button" aria-expanded="false"><span>All metrics</span> <i aria-hidden="true" class="bi bi-chevron-down"></i></button>{% endif %}</div>
+<div id="kpi-grid" class="kpi-grid" aria-live="polite">{% for _ in range(4) %}<div class="panel skeleton kpi-skeleton"></div>{% endfor %}</div>
+<div id="insight-banner" class="coverage-note" hidden></div>
+<div id="chart-grid" class="chart-grid">{% if view != 'insights' %}<div class="panel skeleton chart-skeleton"></div><div class="panel skeleton chart-skeleton"></div>{% endif %}</div>
+<section id="analytics-table" class="panel report-table" hidden><div class="panel-head"><h2>Performance summary</h2></div><div class="table-scroll"><table class="table data-table"><thead></thead><tbody></tbody></table></div></section>
+<section id="insight-section" class="insight-section" {% if view != 'insights' %}hidden{% endif %}><div class="section-line"><h2>Business insights</h2></div><div id="insight-grid" class="insight-grid"></div></section>
+{% if view == 'purchases' and can('write') %}<div id="purchase-cta" class="panel empty-state mt-3" hidden><i aria-hidden="true" class="bi bi-cart3"></i><p>No purchase data matches these filters.</p><a class="btn btn-primary" href="{{ url_for('uploads.start', company_id=company.id, kind='purchases') }}">Upload purchases</a></div>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/plotly.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/datatables.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js', v='final-project') }}"></script>
+{% endblock %}

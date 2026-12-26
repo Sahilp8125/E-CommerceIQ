@@ -1,0 +1,15 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading %}
+{% block content %}
+{% call heading(title,batch.filename ~ ' · ' ~ company.name) %}
+<a class="btn btn-outline-secondary" href="{{ url_for('uploads.errors_download',ident=batch.id) }}"><i aria-hidden="true" class="bi bi-download"></i> Validation errors</a>
+<a class="btn btn-primary" href="{{ url_for('dashboard.view',key='executive',company_id=company.id) }}">View dashboard</a>
+{% endcall %}
+<div class="panel"><div class="panel-head"><h2>Batch #{{ batch.id }} · {{ kind }}</h2><span class="pill active">Imported</span></div>
+<dl class="detail-grid">{% for key,label in [('total','Total rows'),('valid','Valid rows'),('invalid','Invalid rows'),('duplicates','Duplicates in file'),('existing','Matches in database'),('missing','Missing values'),('completeness','Completeness'),('imported','Inserted'),('updated','Updated'),('skipped','Skipped')] %}<div><dt>{{ label }}</dt><dd>{{ batch.metrics.get(key,0) }}{% if key=='completeness' %}%{% endif %}</dd></div>{% endfor %}
+<div><dt>Mode</dt><dd>{{ batch.mode|capitalize }}</dd></div><div><dt>Worksheet</dt><dd>{{ batch.worksheet or 'CSV' }}</dd></div><div><dt>Timestamp UTC</dt><dd>{{ batch.created_at.strftime('%Y-%m-%d %H:%M') }}</dd></div></dl></div>
+
+{% if can('super') %}<form class="mt-3" method="post" action="{{ url_for('deletion.record',kind='batch',ident=batch.id) }}" data-confirm="Permanently delete this import history and its validation errors? Imported business records stay in the database. The file can be imported again after its history is removed.">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button class="btn btn-outline-danger" type="submit">Permanently delete import history</button></form>{% endif %}
+
+{% endblock %}

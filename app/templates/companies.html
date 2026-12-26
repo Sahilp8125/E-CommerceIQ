@@ -1,0 +1,14 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading,pagination,empty %}
+{% block content %}
+{% call heading(title,'Manage company workspaces and data access.') %}<a class="btn btn-primary" href="{{ url_for('admin.company_edit') }}"><i aria-hidden="true" class="bi bi-plus-lg"></i> Add company</a>{% endcall %}
+<section class="panel">
+<form class="table-tools"><label for="company-query" class="visually-hidden">Search companies</label><input class="form-control" id="company-query" name="q" placeholder="Search companies" value="{{ request.args.get('q','') }}">
+<label for="company-status" class="visually-hidden">Status</label><select name="status" id="company-status" class="form-select"><option value="">All statuses</option><option value="active" {% if request.args.get('status')=='active' %}selected{% endif %}>Active</option><option value="inactive" {% if request.args.get('status')=='inactive' %}selected{% endif %}>Inactive</option></select>
+<button class="btn btn-outline-secondary" type="submit"><i aria-hidden="true" class="bi bi-search"></i> Search</button></form>
+{% if page.items %}
+<div class="table-scroll"><table class="table data-table"><thead><tr><th>Company</th><th>Code</th><th>Industry</th><th>Currency</th><th>Users</th><th>Transactions</th><th>Status</th><th></th></tr></thead>
+<tbody>{% for company in page.items %}<tr><td><a href="{{ url_for('admin.company_details',ident=company.id) }}"><strong>{{ company.name }}</strong></a> </td><td>{{ company.code }}</td><td>{{ company.industry or 'N/A' }}</td><td>{{ company.currency }}</td><td>{{ users.get(company.id,0) }}</td><td>{{ '{:,}'.format(lines.get(company.id,0)) }}</td><td><span class="pill {{ 'active' if company.active else 'inactive' }}">{{ 'Active' if company.active else 'Inactive' }}</span></td><td><a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin.company_edit',ident=company.id) }}">Edit</a></td></tr>{% endfor %}</tbody>
+</table></div>{{ pagination(page.page,page.pages,'admin.company_list') }}
+{% else %}{{ empty('No matching companies.','buildings') }}{% endif %}
+</section>
+{% endblock %}

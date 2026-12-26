@@ -1,0 +1,41 @@
+.venv/
+venv/
+.env
+instance/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Local credentials, databases and backups
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.key
+*.pem
+*.p12
+*.pfx
+*.bak
+*.log
+
+# Generated final-year document bundles and historical sample copies
+/Submission/
+/Revised Project Documents/
+/sample_data/
+/docs/screenshots/1366x768/
+/docs/screenshots/1920x1080/
+*.zip
+*.pdf
+*.docx
+*.pptx
+~$*
+
+# Editor and operating-system temporary files
+.DS_Store
+Thumbs.db
+.coverage
+htmlcov/

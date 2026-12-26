@@ -1,0 +1,11 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading,csrf with context %}
+{% block content %}
+{{ heading(title,company.name ~ ' ? ' ~ company.currency) }}
+{% if errors %}<div class="alert alert-danger" role="alert">{% for error in errors %}<div>{% if error.field %}{{ error.field|replace('_',' ')|capitalize }} · {% endif %}{{ error.correction }}</div>{% endfor %}</div>{% endif %}
+<section class="panel form-panel"><form method="post">{{ csrf() }}<input type="hidden" name="company_id" value="{{ company.id }}">
+{% if ident and kind in ['sales','purchases'] %}<p class="text-secondary mb-3">Changes to the order header are shared by every line in this order.</p>{% endif %}
+<div class="form-grid wide">{% for key in fields %}<div><label for="record-{{ key }}" class="form-label">{{ key|replace('_',' ')|capitalize }}{% if key in required %} <span class="text-danger">*</span>{% endif %}</label>
+<input class="form-control" id="record-{{ key }}" name="{{ key }}" {% if key in ['order_date','ship_date','return_date','snapshot_date','purchase_date'] %}type="date"{% endif %} value="{{ data[key] if key in data and data[key] is not none else '' }}" {% if key in required %}required{% endif %} {% if ident and ((kind=='products' and key=='product_id') or (kind=='sales' and key=='order_id') or (kind=='purchases' and key=='purchase_id')) %}readonly{% endif %}></div>{% endfor %}</div>
+<button class="btn btn-primary" type="submit">Save record</button> <a class="btn btn-outline-secondary" href="{{ url_for('records.index',kind=kind,company_id=company.id) }}">Cancel</a>
+</form></section>
+{% endblock %}

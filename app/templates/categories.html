@@ -1,0 +1,28 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading,csrf,empty with context %}
+{% block content %}
+{% call heading(title,company.name) %}<a class="btn btn-outline-secondary" href="{{ url_for('records.index',kind='products',company_id=company.id) }}">Products</a>{% endcall %}
+<section class="panel form-panel">
+<form method="post">{{ csrf() }}<input type="hidden" name="company_id" value="{{ company.id }}"><input type="hidden" name="kind" value="category">
+<label for="category-name" class="form-label">New category</label><div class="d-flex gap-2"><input class="form-control" id="category-name" name="name" maxlength="160" required><button class="btn btn-primary">Add category</button></div></form>
+{% if root %}
+<form method="post" class="mt-3">{{ csrf() }}<input type="hidden" name="company_id" value="{{ company.id }}"><input type="hidden" name="kind" value="subcategory">
+<div class="form-grid"><div><label for="parent" class="form-label">Parent category</label><select id="parent" class="form-select" name="parent_id">{% for group in root %}<option value="{{ group.id }}">{{ group.name }}</option>{% endfor %}</select></div>
+<div><label for="subcategory-name" class="form-label">New subcategory</label><input class="form-control" id="subcategory-name" name="name" maxlength="160" required></div></div><button class="btn btn-outline-secondary">Add subcategory</button></form>
+{% endif %}
+</section>
+<section class="panel report-table"><div class="panel-head"><h2>Category hierarchy</h2></div>
+{% if root %}
+<div class="table-scroll"><table class="table data-table"><thead><tr><th>Category</th><th>Subcategories</th></tr></thead><tbody>
+{% for group in root %}
+<tr><td><form method="post" class="d-flex gap-2">{{ csrf() }}<input type="hidden" name="company_id" value="{{ company.id }}"><input type="hidden" name="kind" value="category"><input type="hidden" name="ident" value="{{ group.id }}">
+<input class="form-control" name="name" maxlength="160" value="{{ group.name }}" aria-label="Category {{ group.name }}" required><button class="btn btn-outline-secondary btn-sm">Rename</button></form>
+{% if can('super') %}<form method="post" action="{{ url_for('deletion.record',kind='category',ident=group.id) }}" data-confirm="Permanently delete this category? Remove or reassign its products and subcategories first.">
+{{ csrf() }}<button type="submit" class="btn btn-outline-danger btn-sm mt-1">Permanently delete</button></form>{% endif %}</td>
+<td>{% for sub in children.get(group.id,[]) %}<form method="post" class="d-flex gap-2 mb-1">{{ csrf() }}<input type="hidden" name="company_id" value="{{ company.id }}"><input type="hidden" name="kind" value="subcategory"><input type="hidden" name="ident" value="{{ sub.id }}">
+<input class="form-control" name="name" maxlength="160" value="{{ sub.name }}" aria-label="Subcategory {{ sub.name }}" required><button class="btn btn-outline-secondary btn-sm">Rename</button></form>
+{% if can('super') %}<form method="post" action="{{ url_for('deletion.record',kind='subcategory',ident=sub.id) }}" data-confirm="Permanently delete this subcategory? Reassign linked products first.">
+{{ csrf() }}<button type="submit" class="btn btn-outline-danger btn-sm mb-2">Permanently delete</button></form>{% endif %}{% else %}<span class="text-secondary">None</span>{% endfor %}</td></tr>
+{% endfor %}</tbody></table></div>
+{% else %}{{ empty('No categories yet.','tag') }}{% endif %}
+</section>
+{% endblock %}

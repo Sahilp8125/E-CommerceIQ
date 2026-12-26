@@ -1,0 +1,14 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading,csrf with context %}
+{% block content %}
+{{ heading('Change Password' if password_mode else 'My Profile') }}
+<section class="panel form-panel"><form method="post">{{ csrf() }}
+{% if password_mode %}
+<label class="form-label" for="old">Current password</label><input id="old" name="current_password" type="password" class="form-control mb-3" autocomplete="current-password" required maxlength="128">
+<label class="form-label" for="new">New password</label><input id="new" name="password" type="password" class="form-control mb-3" minlength="12" maxlength="128" autocomplete="new-password" required>
+{% else %}
+<label class="form-label" for="name">Name</label><input id="name" name="name" class="form-control mb-3" value="{{ current_user.name }}" maxlength="120" required>
+<label class="form-label" for="email">Email</label><input id="email" type="email" class="form-control mb-3" value="{{ current_user.email }}" readonly>
+<p class="text-secondary">Last signed in {{ current_user.last_login.strftime('%Y-%m-%d %H:%M UTC') if current_user.last_login else 'N/A' }}</p>
+{% endif %}
+<button class="btn btn-primary" type="submit">Save changes</button></form></section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading,pagination,empty %}
+{% block content %}
+{{ heading(title,'Review account, data and reporting activity.') }}
+<section class="panel">{% if entries %}
+<div class="table-scroll"><table class="table data-table"><thead><tr><th>Timestamp UTC</th><th>User</th><th>Company</th><th>Action</th><th>Module</th><th>Record</th><th>Result</th></tr></thead>
+<tbody>{% for event,email,company_name in entries %}<tr><td>{{ event.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ email or 'Anonymous' }}</td><td>{{ company_name or '—' }}</td><td>{{ event.action }}</td><td>{{ event.module }}</td><td>{{ event.record_id or '—' }}</td><td><span class="pill {{ 'active' if event.result=='Success' else 'inactive' }}">{{ event.result }}</span></td></tr>{% endfor %}</tbody></table></div>
+{{ pagination(page.page,page.pages,'admin.audit_list') }}
+{% else %}{{ empty('No activity recorded yet.','journal-text') }}{% endif %}</section>
+{% endblock %}

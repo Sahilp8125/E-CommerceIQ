@@ -1,0 +1,15 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading,pagination,empty %}
+{% block content %}
+{% call heading(title,'Manage user accounts, roles and company assignments.') %}<a class="btn btn-primary" href="{{ url_for('admin.user_edit') }}"><i aria-hidden="true" class="bi bi-person-plus"></i> Add user</a>{% endcall %}
+<section class="panel"><form class="table-tools">
+<label class="visually-hidden" for="user-query">Search users</label><input class="form-control" id="user-query" name="q" placeholder="Search name or email" value="{{ request.args.get('q','') }}">
+<label class="visually-hidden" for="user-role">Role</label><select class="form-select" name="role" id="user-role"><option value="">All roles</option>{% for key, role in roles.items() %}<option value="{{ key }}" {% if request.args.get('role')==key %}selected{% endif %}>{{ role }}</option>{% endfor %}</select>
+<label class="visually-hidden" for="user-company">Company</label><select class="form-select" name="company_id" id="user-company"><option value="">All companies</option>{% for co in accessible %}<option value="{{ co.id }}" {% if request.args.get('company_id')==co.id|string %}selected{% endif %}>{{ co.name }}</option>{% endfor %}</select>
+<button class="btn btn-outline-secondary" type="submit"><i aria-hidden="true" class="bi bi-search"></i> Search</button></form>
+{% if page.items %}
+<div class="table-scroll"><table class="table data-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Company</th><th>Status</th><th>Last login UTC</th><th></th></tr></thead><tbody>
+{% for user in page.items %}<tr><td><strong>{{ user.name }}</strong></td><td>{{ user.email }}</td><td>{{ roles[user.role] }}</td><td>{{ assignments.get(user.id,[])|join(', ') if user.role != 'super_admin' else 'All companies' }}</td><td><span class="pill {{ 'active' if user.active else 'inactive' }}">{{ 'Active' if user.active else 'Inactive' }}</span></td><td>{{ user.last_login.strftime('%Y-%m-%d %H:%M') if user.last_login else 'Never' }}</td><td><a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin.user_edit',ident=user.id) }}">Edit</a></td></tr>{% endfor %}
+</tbody></table></div>{{ pagination(page.page,page.pages,'admin.user_list') }}
+{% else %}{{ empty('No matching users.','people') }}{% endif %}
+</section>
+{% endblock %}

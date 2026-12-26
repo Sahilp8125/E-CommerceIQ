@@ -1,0 +1,2 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading %}
+{% block content %}<div class="error-block"><div class="error-number">{{ code }}</div>{{ heading('Request could not be completed', message) }}<a class="btn btn-primary" href="{{ url_for('dashboard.home') }}">Return to workspace</a></div>{% endblock %}

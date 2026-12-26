@@ -1,0 +1,8 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading %}
+{% block content %}
+{% call heading(title,report_company ~ ' · ' ~ date_range) %}<button class="btn btn-primary" data-print type="button"><i aria-hidden="true" class="bi bi-printer"></i> Print</button>{% endcall %}
+{% if summary %}<p class="mb-3">{{ summary }}</p>{% endif %}
+<section class="panel table-scroll"><table class="table data-table"><thead><tr>{% for header in headers %}<th>{{ header }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in rows %}<tr>{% for cell in row %}<td>{{ format_cell(cell) }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="{{ headers|length }}">No matching records.</td></tr>{% endfor %}</tbody></table></section>
+{% if insights %}<section><div class="section-line"><h2>Business insights</h2></div>{% for item in insights %}<p class="mb-2"><strong>{{ item.title }}</strong> · {{ item.observation }}</p>{% endfor %}</section>{% endif %}
+{% endblock %}

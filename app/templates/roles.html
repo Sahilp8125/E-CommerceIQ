@@ -1,0 +1,7 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading %}
+{% block content %}
+{{ heading(title,'Review the capabilities assigned to each built-in role.') }}
+<section class="panel table-scroll"><table class="table data-table"><thead><tr><th>Capability</th>{% for role in roles.values() %}<th>{{ role }}</th>{% endfor %}</tr></thead>
+<tbody>{% set labels={'view':'Dashboard access','detail':'Transaction and detailed analytics access','report':'Export and reporting','write':'Data management and import','users':'User management','super':'Global administration and comparison'} %}{% for permission, assigned in permissions.items() %}<tr><td>{{ labels[permission] }}</td>{% for code in roles %}<td>{{ 'Allowed' if code in assigned else 'Restricted' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading,pagination,empty %}
+{% block content %}
+{% call heading(title, company.name) %}<a class="btn btn-primary" href="{{ url_for('uploads.start',company_id=company.id) }}"><i aria-hidden="true" class="bi bi-cloud-arrow-up"></i> Upload data</a>{% endcall %}
+<section class="panel">
+{% if batches.items %}
+<div class="table-scroll"><table class="table data-table"><thead><tr><th>Batch</th><th>File</th><th>Dataset</th><th>Imported</th><th>Updated</th><th>Invalid</th><th>Duplicates</th><th>Completeness</th><th>Date</th></tr></thead>
+<tbody>{% for batch in batches.items %}<tr><td><a href="{{ url_for('uploads.batch_details',ident=batch.id) }}">#{{ batch.id }}</a></td><td>{{ batch.filename }} </td><td>{{ kinds[batch.kind] }}</td><td>{{ batch.metrics.imported }}</td><td>{{ batch.metrics.updated }}</td><td>{{ batch.metrics.invalid }}</td><td>{{ batch.metrics.duplicates + batch.metrics.existing }}</td><td>{{ batch.metrics.completeness }}%</td><td>{{ batch.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>{% endfor %}</tbody></table></div>
+{{ pagination(batches.page,batches.pages,'uploads.history') }}
+{% else %}{{ empty('No imports for this company.', 'cloud-arrow-up') }}{% endif %}
+</section>
+{% endblock %}

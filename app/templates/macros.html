@@ -1,0 +1,22 @@
+{% macro heading(title, subtitle=None, pill=None) %}
+<header class="page-heading">
+  <div><div class="title-line"><h1>{{ title }}</h1>{% if pill %}<span class="sample-pill"><i aria-hidden="true" class="bi bi-circle-fill"></i>{{ pill }}</span>{% endif %}</div>
+  {% if subtitle %}<p>{{ subtitle }}</p>{% endif %}</div>
+  {% if caller is defined %}<div class="heading-actions">{{ caller() }}</div>{% endif %}
+</header>
+{% endmacro %}
+
+{% macro pagination(page, pages, endpoint) %}
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pagination" data-pagination>
+  <span>Page {{ page }} of {{ pages }}</span>
+  <div class="d-flex gap-2">
+    {% if page > 1 %}<a class="btn btn-outline-secondary btn-sm" href="?page={{ page-1 }}" data-page="{{ page-1 }}" aria-label="Previous page"><i aria-hidden="true" class="bi bi-chevron-left"></i></a>{% endif %}
+    {% if page < pages %}<a class="btn btn-outline-secondary btn-sm" href="?page={{ page+1 }}" data-page="{{ page+1 }}" aria-label="Next page"><i aria-hidden="true" class="bi bi-chevron-right"></i></a>{% endif %}
+  </div>
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro empty(message, icon='bar-chart') %}<div class="empty-state"><i aria-hidden="true" class="bi bi-{{ icon }}"></i><p>{{ message }}</p></div>{% endmacro %}

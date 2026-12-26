@@ -1,0 +1,33 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="login-layout">
+  <section class="login-feature" aria-label="E-CommereceIQ">
+    <div class="login-grid"></div>
+    <div class="login-feature-content">
+      <div class="brand"><img src="{{ url_for('static', filename='images/mark.svg') }}" width="44" height="44" alt=""><span>{{ config.APP_NAME }}<small>SMART BUSINESS ANALYTICS</small></span></div>
+      <div class="login-headline"><h1>Sales performance,<br>in focus.</h1><p>Explore revenue, profitability and operations across your companies.</p></div>
+      <div class="login-decoration" aria-hidden="true">
+        <div class="decor-card"><div class="decor-grid"></div><div class="decor-bars"><b style="--size:20%"></b><b style="--size:31%"></b><b style="--size:28%"></b><b style="--size:46%"></b><b style="--size:38%"></b><b style="--size:58%"></b><b style="--size:54%"></b><b style="--size:71%"></b><b style="--size:63%"></b><b style="--size:80%"></b><b style="--size:75%"></b><b style="--size:93%"></b></div></div>
+        <div class="decor-card decor-mini"><i aria-hidden="true" class="bi bi-graph-up-arrow"></i><div></div><div></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="login-right">
+    <form class="login-form" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if config.LOCAL_DATABASE %}<span class="sample-pill mb-4"><i aria-hidden="true" class="bi bi-circle-fill"></i>Local deployment</span>{% endif %}
+      <h2>Sign in</h2><p class="intro">Enter your credentials to open your analytics workspace.</p>
+      {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+      <label for="identifier" class="form-label">Email or username</label>
+      <input type="text" id="identifier" name="identifier" class="form-control mb-3" autocomplete="username" placeholder="you@company.com" maxlength="254" required autofocus>
+      <label for="password" class="form-label">Password</label>
+      <div class="password-wrap"><input type="password" id="password" name="password" class="form-control" autocomplete="current-password" placeholder="Enter your password" maxlength="128" required>
+      <button type="button" class="icon-btn" data-show-password="password" aria-label="Show password"><i aria-hidden="true" class="bi bi-eye"></i></button></div>
+      <div class="login-options"><label class="form-check"><input class="form-check-input" type="checkbox" name="remember"> Remember me</label>
+      <button type="button" class="btn btn-link p-0" data-bs-toggle="collapse" data-bs-target="#reset-info">Forgot password?</button></div>
+      <div class="collapse" id="reset-info"><p class="text-secondary small">Ask your company administrator to reset your password.</p></div>
+      <button class="btn btn-primary w-100 login-submit" type="submit">Sign in <i aria-hidden="true" class="bi bi-arrow-right"></i></button>
+    </form>
+  </section>
+</div>
+{% endblock %}

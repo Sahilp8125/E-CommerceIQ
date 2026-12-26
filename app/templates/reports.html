@@ -1,0 +1,26 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading %}{% from 'filters.html' import filters with context %}
+{% block content %}
+{% set exporting = request.args.get('tab') == 'export' %}
+{{ heading('Export Data' if exporting else title, 'Choose a dataset and scope for the export.' if exporting else 'Build an export using company data and the reporting period you select.') }}
+<form class="panel filter-panel" data-report-options>
+<input type="hidden" name="company_id" value="{{ company.id }}">
+<div class="form-grid mb-3" style="max-width:720px">
+<div><label for="report-kind" class="form-label">{{ 'Dataset' if exporting else 'Report type' }}</label>
+<select name="kind" id="report-kind" class="form-select">
+{% if exporting %}{% for key,label in [('sales','Sales transactions'),('purchases','Purchase transactions'),('products','Products'),('returns','Returns and refunds'),('inventory','Inventory')] %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+{% else %}{% for key,label in reports.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}{% endif %}
+</select></div>
+<div><label class="form-label">Company</label><div class="form-control" aria-readonly="true">{{ company.name }}</div></div>
+</div>
+{% if can('super') and not exporting %}
+<div class="company-options" data-compare-options hidden><span>Companies to compare</span>{% for co in accessible %}<label><input type="checkbox" class="form-check-input" name="companies" value="{{ co.id }}" {% if loop.index <= 3 %}checked{% endif %}> {{ co.name }}</label>{% endfor %}</div>
+{% endif %}
+{{ filters(dimensions, options, grains, report=true) }}
+<div class="d-flex flex-wrap gap-2 mt-3">
+{% set export_url = url_for('reports.records_export' if exporting else 'reports.export',kind='REPORT_KIND',fmt='REPORT_FORMAT') %}
+{% for fmt,label,ico in [('xlsx','Excel','file-earmark-excel'),('csv','CSV','filetype-csv'),('pdf','PDF','file-earmark-pdf'),('print','Print report','printer')] %}
+<button type="submit" data-report-url="{{ export_url }}" value="{{ fmt }}" class="btn {{ 'btn-primary' if fmt=='xlsx' else 'btn-outline-secondary' }}"><i aria-hidden="true" class="bi bi-{{ ico }}"></i> {{ label }}</button>
+{% endfor %}
+</div>
+</form>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading,csrf with context %}
+{% block content %}
+{{ heading(title,'Configure the notification shown in the workspace header.') }}
+<section class="panel form-panel settings-panel"><form method="post">{{ csrf() }}
+<label class="form-label" for="announcement">Workspace announcement</label>
+<textarea class="form-control mb-3" name="announcement" id="announcement" rows="4" maxlength="500">{{ notice.value if notice else '' }}</textarea>
+<button class="btn btn-primary" type="submit">Save settings</button></form></section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading,csrf with context %}
+{% block content %}
+{{ heading(title) }}<section class="panel form-panel"><form method="post">{{ csrf() }}
+<div class="form-grid">{% for key,field in fields.items() %}
+<div><label class="form-label" for="{{ key }}">{{ field[0] }}</label><input class="form-control" id="{{ key }}" name="{{ key }}" maxlength="{{ field[1] }}" {% if key in ['code','name','currency'] %}required{% endif %} {% if key == 'email' %}type="email"{% endif %} value="{{ (obj|attr(key) or '') if obj else ('INR' if key=='currency' else '') }}"></div>
+{% endfor %}</div>
+<div class="d-flex gap-3 mb-3"><label><input class="form-check-input" name="active" type="checkbox" {% if not obj or obj.active %}checked{% endif %}> Active</label>{% if obj and obj.sample %}<input type="hidden" name="sample" value="1">{% endif %}</div>
+<button class="btn btn-primary" type="submit">Save company</button> <a class="btn btn-outline-secondary" href="{{ url_for('admin.company_list') }}">Cancel</a>
+</form></section>
+{% endblock %}

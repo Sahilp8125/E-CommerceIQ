@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{{ title|default('Business Intelligence') }} · {{ config.APP_NAME }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/mark.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+<div id="page-loader" class="page-loader" role="status" aria-live="polite" hidden>
+  <span class="loader-spinner" aria-hidden="true"></span>
+  <span>Loading…</span>
+</div>
+<script>document.getElementById('page-loader').hidden = false;</script>
+{% macro nav(endpoint, label, icon, key=None, group=None) %}
+  {% set active = (request.endpoint == endpoint and (key is none or request.view_args.get('key') == key) and (group is none or request.view_args.get('kind') == group)) or (endpoint == 'dashboard.view' and key == 'executive' and request.endpoint == 'dashboard.home') %}
+  <a class="nav-item{% if active %} is-current{% endif %}" {% if active %}aria-current="page"{% endif %}
+     href="{{ url_for(endpoint, **({'key': key} if key else {'kind': group} if group else {})) }}" title="{{ label }}" {% if endpoint == 'dashboard.view' %}data-analytics-nav{% endif %}>
+    <i class="bi bi-{{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>
+{% endmacro %}
+{% if current_user.is_authenticated %}
+<div class="shell">
+  <aside class="sidebar" aria-label="Sidebar">
+    <a class="brand" href="{{ url_for('dashboard.home') }}"><img src="{{ url_for('static', filename='images/mark.svg') }}" width="38" height="38" alt=""><span>{{ config.APP_NAME }}<small>SMART BUSINESS ANALYTICS</small></span></a>
+    <nav class="navigation" aria-label="Main navigation">
+      <h2>Overview</h2>
+      {{ nav('dashboard.view', 'Executive Dashboard', 'grid-1x2', 'executive') }}
+      {% if can('super') %}{{ nav('dashboard.compare', 'Company Comparison', 'bar-chart-steps') }}{% endif %}
+      {% if can('detail') %}
+      <h2>Data Management</h2>
+      {% if can('write') %}
+      {{ nav('uploads.start', 'Upload Data', 'cloud-arrow-up') }}
+      {{ nav('uploads.history', 'Imports & Data Quality', 'clock-history') }}
+      {% endif %}
+      {{ nav('records.index', 'Sales Transactions', 'receipt', group='sales') }}
+      {{ nav('records.index', 'Purchase Transactions', 'cart3', group='purchases') }}
+      {{ nav('records.index', 'Products', 'box-seam', group='products') }}
+      {{ nav('records.index', 'Inventory', 'boxes', group='inventory') }}
+      {{ nav('records.index', 'Returns and Refunds', 'arrow-counterclockwise', group='returns') }}
+      {% endif %}
+      <h2>Business Analytics</h2>
+      {{ nav('dashboard.view', 'Sales Analytics', 'graph-up-arrow', 'sales') }}
+      {% if can('detail') %}
+      {{ nav('dashboard.view', 'Purchase Analytics', 'bag-check', 'purchases') }}
+      {{ nav('dashboard.view', 'Profit and Loss', 'pie-chart', 'profit') }}
+      {% endif %}
+      {{ nav('dashboard.view', 'Product Analytics', 'box', 'products') }}
+      {% if can('detail') %}
+      {{ nav('dashboard.view', 'Customer Analytics', 'people', 'customers') }}
+      {{ nav('dashboard.view', 'District and Villages', 'globe2', 'regions') }}
+      {{ nav('dashboard.view', 'Order Analytics', 'list-check', 'orders') }}
+      {{ nav('dashboard.view', 'Shipping and Payment', 'truck', 'shipping') }}
+      {% endif %}
+      {{ nav('dashboard.view', 'Smart Business Insights', 'lightbulb', 'insights') }}
+      {% if can('report') %}
+      <h2>Reports</h2>
+      {{ nav('reports.index', 'Generate Reports', 'file-earmark-bar-graph') }}
+      <a class="nav-item" href="{{ url_for('reports.index', tab='export') }}"><i aria-hidden="true" class="bi bi-download"></i><span>Export Data</span></a>
+      {% endif %}
+      {% if can('users') %}
+      <h2>Administration</h2>
+      {% if can('super') %}{{ nav('admin.company_list', 'Company Management', 'buildings') }}{% endif %}
+      {{ nav('admin.user_list', 'User Management', 'person-gear') }}
+      {% if can('super') %}
+      {{ nav('admin.role_list', 'Roles and Permissions', 'shield-check') }}
+      {{ nav('admin.audit_list', 'Audit Logs', 'journal-text') }}
+      {{ nav('admin.settings', 'Application Settings', 'sliders') }}
+      {% endif %}
+      {% endif %}
+    </nav>
+    {% if config.LOCAL_DATABASE %}<div class="sidebar-foot" title="Local SQLite database"><i aria-hidden="true" class="bi bi-database"></i><span>Local database<small>SQLite database</small></span></div>{% endif %}
+  </aside>
+  <div class="main-shell">
+    <header class="topbar">
+      <div class="top-left"><button class="icon-btn" type="button" id="sidebar-toggle" aria-label="Toggle navigation"><i aria-hidden="true" class="bi bi-layout-sidebar"></i></button>
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ url_for('dashboard.home') }}">Workspace</a><i aria-hidden="true" class="bi bi-chevron-right"></i><span>{{ title|default('Overview') }}</span></nav>
+      </div>
+      <div class="top-actions">
+        {% if accessible %}
+        <form action="{{ url_for('dashboard.choose') }}" method="post" class="top-company">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="view" value="{{ view|default('executive') }}">
+          <i class="bi bi-building" aria-hidden="true"></i>
+          <label class="visually-hidden" for="header-company">Active company</label>
+          <select id="header-company" name="company_id" data-autosubmit>{% for co in accessible %}<option value="{{ co.id }}" {% if (company is defined and company and company.id == co.id) or ((company is not defined or not company) and organization and organization.id == co.id) %}selected{% endif %}>{{ co.name }}</option>{% endfor %}</select>
+        </form>
+        {% endif %}
+        <button class="icon-btn" type="button" id="theme-toggle" aria-label="Toggle theme" title="Toggle light or dark mode"><i aria-hidden="true" class="bi bi-moon-stars"></i></button>
+        <div class="dropdown">
+          <button class="icon-btn badge-button" data-bs-toggle="dropdown" type="button" aria-label="Notifications" aria-expanded="false"><i aria-hidden="true" class="bi bi-bell"></i>{% if announcement %}<span></span>{% endif %}</button>
+          <div class="dropdown-menu dropdown-menu-end notification-menu p-3"><strong>Notifications</strong><p class="mb-0 mt-2 text-secondary">{{ announcement or 'You’re up to date.' }}</p></div>
+        </div>
+        <div class="dropdown profile">
+          <button class="profile-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false"><span class="avatar">{{ current_user.name[:1]|upper }}</span><span class="profile-name">{{ current_user.name }}<small>{{ current_user.role|replace('_',' ')|title }}</small></span><i aria-hidden="true" class="bi bi-chevron-down"></i></button>
+          <div class="dropdown-menu dropdown-menu-end">
+            <a class="dropdown-item" href="{{ url_for('auth.account') }}">My profile</a>
+            <a class="dropdown-item" href="{{ url_for('auth.account',tab='password') }}">Change password</a>
+            <div class="dropdown-divider"></div>
+            <form method="post" action="{{ url_for('auth.sign_out') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="dropdown-item">Sign out</button></form>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="workspace" id="workspace">
+{% else %}
+    <main class="public-main" id="workspace">
+{% endif %}
+      {% with flashes = get_flashed_messages(with_categories=true) %}{% if flashes %}
+      <div class="toast-container position-fixed end-0 bottom-0 p-3" role="status">{% for category, message in flashes %}
+      <div class="toast show toast-{{ category }}" data-bs-autohide="true" data-bs-delay="5500"><div class="d-flex"><div class="toast-body">{{ message }}</div><button class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button></div></div>
+      {% endfor %}</div>{% endif %}{% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+{% if current_user.is_authenticated %}</div></div>{% endif %}
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/jquery.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body></html>

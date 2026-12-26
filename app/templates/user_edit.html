@@ -1,0 +1,21 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading,csrf with context %}
+{% block content %}
+{{ heading(title) }}<section class="panel form-panel"><form method="post">{{ csrf() }}
+<div class="form-grid">
+<div><label class="form-label" for="name">Full name</label><input class="form-control" id="name" name="name" maxlength="120" value="{{ obj.name if obj else '' }}" required></div>
+<div><label class="form-label" for="email">Email</label><input class="form-control" id="email" name="email" type="email" maxlength="254" value="{{ obj.email if obj else '' }}" required></div>
+<div><label class="form-label" for="username">Username</label><input class="form-control" id="username" name="username" maxlength="80" value="{{ (obj.username or '') if obj else '' }}"></div>
+<div><label class="form-label" for="role">Role</label><select class="form-select" id="role" name="role" required>{% for code,label in roles.items() %}<option value="{{ code }}" {% if (obj and obj.role==code) or (not obj and code=='company_viewer') %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+<div><label class="form-label" for="company-id">Company</label><select class="form-select" id="company-id" name="company_id"><option value="">Choose company</option>{% for co in companies %}<option value="{{ co.id }}" {% if co.id in assigned %}selected{% endif %}>{{ co.name }}{{ ' (inactive)' if not co.active else '' }}</option>{% endfor %}</select></div>
+<div><label class="form-label" for="new-password">{{ 'Reset password' if obj else 'Password' }}</label><input class="form-control" id="new-password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="{{ 'Leave blank to keep current password' if obj else 'At least 12 characters' }}" {% if not obj %}required{% endif %}></div>
+</div>
+<label class="mb-3"><input class="form-check-input" name="active" type="checkbox" {% if not obj or obj.active %}checked{% endif %}> Active account</label><br>
+<button class="btn btn-primary" type="submit">Save user</button> <a class="btn btn-outline-secondary" href="{{ url_for('admin.user_list') }}">Cancel</a>
+</form></section>
+
+{% if can('super') and obj and obj.id != current_user.id %}
+<form class="mt-3" method="post" action="{{ url_for('deletion.user',ident=obj.id) }}" data-confirm="Permanently delete this user account? This cannot be undone.">
+{{ csrf() }}<button class="btn btn-outline-danger" type="submit">Permanently delete user</button></form>
+{% endif %}
+
+{% endblock %}

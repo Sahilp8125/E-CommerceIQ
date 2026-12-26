@@ -1,0 +1,21 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading %}{% from 'filters.html' import filters with context %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='vendor/datatables.min.css') }}">{% endblock %}
+{% block content %}
+{% call heading(title, 'Compare performance within the same reporting period.') %}
+<a class="btn btn-outline-secondary" id="comparison-report" href="{{ url_for('reports.export',kind='comparison',fmt='xlsx') }}"><i aria-hidden="true" class="bi bi-download"></i> Export Excel</a>
+{% endcall %}
+<div id="comparison" data-api="{{ url_for('dashboard.compare_api') }}">
+<form id="comparison-filters" class="panel filter-panel">
+  <div class="company-options"><span>Companies</span>{% for company in companies %}<label><input class="form-check-input" type="checkbox" name="companies" value="{{ company.id }}" {% if loop.index <= 3 %}checked{% endif %}> {{ company.name }}</label>{% endfor %}</div>
+  {{ filters(dimensions, none, grains, true) }}
+</form>
+<div id="comparison-error" class="alert alert-danger mt-3" hidden role="alert"></div>
+<div id="comparison-charts" class="chart-grid mt-4"></div>
+<section class="panel report-table"><div class="panel-head"><h2>Company results</h2></div><div class="table-scroll"><table class="table data-table" id="comparison-table"><thead></thead><tbody></tbody></table></div></section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/plotly.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/datatables.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

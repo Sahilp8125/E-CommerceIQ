@@ -1,0 +1,20 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading,csrf with context %}
+{% block content %}
+{{ heading(title, 'Upload a dataset, review column mappings, and validate records before importing.') }}
+<div class="upload-layout">
+<section class="panel form-panel">
+<form action="{{ url_for('uploads.start') }}" method="post" enctype="multipart/form-data" data-upload>
+{{ csrf() }}
+<div class="form-grid">
+<div><label for="upload-company" class="form-label">Company</label><select class="form-select" name="company_id" id="upload-company">{% for co in accessible %}<option value="{{ co.id }}" {% if co.id == company.id %}selected{% endif %}>{{ co.name }}</option>{% endfor %}</select></div>
+<div><label for="upload-kind" class="form-label">Dataset type</label><select class="form-select" name="kind" id="upload-kind">{% for code, label in kinds.items() %}<option value="{{ code }}" {% if request.args.get('kind','sales') == code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+</div>
+<label class="drop-zone"><i aria-hidden="true" class="bi bi-cloud-arrow-up"></i><strong>Drop your file here</strong><span data-file-label>Browse for a file</span><span>Excel (.xlsx) or CSV · up to {{ config.MAX_CONTENT_LENGTH // 1048576 }} MB</span><input type="file" name="file" accept=".xlsx,.csv" required aria-label="Select Excel or CSV file"></label>
+<div class="upload-progress" hidden><label for="upload-progress">Upload progress</label> <progress id="upload-progress" value="0" max="100"></progress></div>
+<div class="alert alert-danger" data-upload-error role="alert" hidden></div>
+<button class="btn btn-primary" type="submit">Continue to mapping <i aria-hidden="true" class="bi bi-arrow-right"></i></button>
+</form>
+</section>
+<aside class="panel form-panel"><h2>Download templates</h2><p class="text-secondary mb-3">Each Excel template contains recognized column names and a sample row.</p><div class="template-list">{% for code, label in kinds.items() %}<a href="{{ url_for('uploads.template',kind=code) }}">{{ label }}<i aria-hidden="true" class="bi bi-download"></i></a>{% endfor %}</div></aside>
+</div>
+{% endblock %}

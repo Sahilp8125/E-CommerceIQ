@@ -1,0 +1,46 @@
+{% extends 'layout.html' %}{% from 'macros.html' import heading,csrf with context %}
+{% block content %}
+{% call heading(title, info.filename ~ ' · ' ~ kind_label ~ ' · ' ~ company.name) %}<a class="btn btn-outline-secondary" href="{{ url_for('uploads.start',company_id=company.id) }}">Start over</a>{% endcall %}
+{% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+{% if metrics is not none %}
+<section aria-label="Validation summary">
+<div class="section-line"><h2>Validation summary</h2></div>
+<div class="import-metrics">
+{% for key, label in [('total','Rows found'),('valid','Valid rows'),('invalid','Invalid rows'),('duplicates','Duplicates in file'),('existing','Already in database'),('missing','Missing values'),('completeness','Completeness')] %}
+<div class="panel">{{ label }}<strong>{{ '{:,}'.format(metrics[key]) }}{% if key == 'completeness' %}%{% endif %}</strong></div>
+{% endfor %}
+</div>
+{% if errors %}
+<details class="panel mb-3"><summary class="panel-head"><strong>Preview validation errors</strong></summary>
+<div class="table-scroll"><table class="table data-table"><thead><tr><th>Source row</th><th>Column</th><th>Original value</th><th>Error</th><th>Suggested correction</th></tr></thead><tbody>
+{% for err in errors %}<tr><td>{{ err.row_number }}</td><td>{{ err.field }}</td><td>{{ err.original }}</td><td>{{ err.message }}</td><td>{{ err.correction }}</td></tr>{% endfor %}
+</tbody></table></div></details>
+{% endif %}
+{% endif %}
+<form method="post" class="panel form-panel mb-3">
+{{ csrf() }}
+<div class="form-grid">
+{% if sheets %}
+<div><label class="form-label" for="sheet">Worksheet</label><select id="sheet" name="sheet" class="form-select">{% for item in sheets %}<option value="{{ item }}" {% if item==sheet %}selected{% endif %}>{{ item }}</option>{% endfor %}</select><button type="submit" class="btn btn-link px-0" name="phase" value="map">Load selected worksheet</button></div>
+{% endif %}
+<div><label class="form-label" for="import-mode">Import mode</label><select id="import-mode" name="mode" class="form-select">{% for key, label in modes.items() %}<option value="{{ key }}" {% if key==mode %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+</div>
+<div id="replace-confirmation" class="alert alert-warning" hidden><label><input type="checkbox" name="confirm_replace" value="yes" class="form-check-input"> I authorize replacing this dataset for {{ company.name }}.</label></div>
+<div class="d-flex flex-wrap gap-2 mb-3">
+<button class="btn {{ 'btn-outline-secondary' if metrics else 'btn-primary' }}" type="submit" name="phase" value="validate"><i aria-hidden="true" class="bi bi-check2-circle"></i> Validate records</button>
+{% if errors %}<button class="btn btn-outline-secondary" type="submit" name="phase" value="errors"><i aria-hidden="true" class="bi bi-download"></i> Download validation errors</button>{% endif %}
+{% if metrics and metrics.valid %}<button class="btn btn-primary" type="submit" name="phase" value="confirm"><i aria-hidden="true" class="bi bi-database-add"></i> Confirm import</button>{% endif %}
+</div>
+<details class="mapping-details" {% if metrics is none %}open{% endif %}>
+<summary>Column mapping</summary>
+<div class="form-grid wide">
+{% for key in fields %}<div><label class="form-label" for="map-{{ key }}">{{ key|replace('_',' ')|capitalize }}{% if key in required %} <span class="text-danger">*</span>{% endif %}</label>
+<select id="map-{{ key }}" name="map_{{ key }}" class="form-select">
+<option value="">Unmapped</option>{% for header in headers %}<option value="{{ header }}" {% if mapping.get(key)==header %}selected{% endif %}>{{ header }}</option>{% endfor %}
+</select></div>{% endfor %}
+</div>
+</details></form>
+<section class="panel"><div class="panel-head"><h2>Source preview</h2><span class="text-secondary">First {{ rows|length }} rows</span></div>
+<div class="table-scroll"><table class="table data-table"><thead><tr>{% for header in headers %}<th>{{ header }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in rows %}<tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

@@ -1,0 +1,24 @@
+E-CommereceIQ upload project
+All records are generated INR examples covering India, Maharashtra, Satara, Pune and Kolhapur and village/town names.
+Import all five files into ONE company in numbered order.
+01 Products.xlsx -> Product master -> Records
+02 Purchases.xlsx -> Purchase transactions -> Records
+03 Sales.xlsx -> Sales and orders -> Cleaned_data
+04 Returns.xlsx -> Returns and refunds -> Records
+05 Inventory.xlsx -> Inventory -> Records
+
+Open Upload Data, select the company and dataset, browse the file, check the mapping, Validate records, then Confirm import.
+Use Skip duplicates for the initial upload. Select All dates when viewing the dashboards.
+Expected Results.xlsx is a reference workbook for reconciling KPI and district/village totals.
+Its summary tabs are not source transaction records.
+The source includes order status, geography, customer, product, shipping, purchasing, returns and stock examples.
+Inventory uses complete-period movement totals and an illustrative supplied valuation cost.
+
+In a VS Code PowerShell terminal run:
+cd "C:\Users\admin\OneDrive\Desktop\Sahil New Project"
+$env:PORT="5001"
+.\.venv\Scripts\python run.py
+
+Open http://127.0.0.1:5001. If the application is already running there, open that URL.
+Named project administrator: sahil.pawar@commerceiq.test
+Named project password: Commerce@123 unless subsequently changed.
